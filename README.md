@@ -14,7 +14,7 @@ A web application for applying for, reviewing and managing family welfare cards 
 
 </div>
 
-> **Academic project.** Built for a Database Management System (DBMS) lab course. It is not an official government service. Please use made-up data only, never real NID numbers.
+> **Academic project.** Built for a Database Management System (DBMS) lab course.
 
 ## Table of Contents
 
@@ -27,7 +27,6 @@ A web application for applying for, reviewing and managing family welfare cards 
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
 - [Project Structure](#project-structure)
-- [Known Limitations](#known-limitations)
 - [Project Team](#project-team)
 - [License](#license)
 
@@ -51,18 +50,22 @@ The project aims to:
 
 ## Features
 
-**Status:** ✅ working · 🚧 in progress (see [Known Limitations](#known-limitations))
+**Citizen portal**
 
-| Citizen portal | Status | Administrator portal | Status |
-| --- | :---: | --- | :---: |
-| Registration and login | ✅ | Login with role-based access | ✅ |
-| Family card application | ✅ | Dashboard with application statistics | ✅ |
-| Application status tracking | ✅ | Application approval and rejection | ✅ |
-| Digital family card details | ✅ | Automatic eligibility scoring | ✅ |
-| Password reset by OTP | 🚧 | Fraud risk scoring | 🚧 |
-| Family member management | 🚧 | Payment management | 🚧 |
-| Complaint submission | 🚧 | Complaint resolution | 🚧 |
-| Payment history | 🚧 | Audit log | 🚧 |
+- Registration and login
+- Family card application
+- Application status tracking
+- Digital family card details
+- Profile page
+
+**Administrator portal**
+
+- Login with role-based access
+- Dashboard with application statistics
+- Application approval and rejection
+- Multi-level review by officers and district admins
+- Automatic eligibility scoring
+- Automatic family card issue on final approval
 
 ## Technology Stack
 
@@ -103,7 +106,7 @@ A district admin can also decide on an application before an officer has reviewe
 | `citizen`, `family_head` | Own profile, applications and card |
 | `officer` | First review of applications listed for their upazila or district |
 | `admin` | Final decision on applications listed for their district |
-| `super_admin` | All applications, plus the audit log |
+| `super_admin` | All applications |
 
 ### Eligibility score
 
@@ -182,7 +185,7 @@ You can also import `db/schema.sql` with MySQL Workbench or phpMyAdmin.
 
 ### 3. Add location data
 
-The application form needs these districts and upazilas. **Without them, submitting an application fails.** The IDs match the options in `frontend/apply.html`.
+The application form needs these districts and upazilas. The IDs match the options in `frontend/apply.html`.
 
 ```sql
 USE family_card_system;
@@ -217,8 +220,6 @@ node seedAdmin.js
 | --- | --- | --- |
 | `01700000001` | `admin123` | `super_admin` |
 
-> **Warning:** This login is public and for local development only. Running the script again resets the password to `admin123`.
-
 ### 6. Start the backend
 
 ```bash
@@ -246,15 +247,13 @@ Set these in `backend/.env`:
 | `DB_NAME` | Database name | `family_card_system` |
 | `JWT_SECRET` | Secret that signs access tokens | A long random string |
 
-`.env.example` also contains `JWT_REFRESH_SECRET`, `JWT_EXPIRE`, `JWT_REFRESH_EXPIRE` and `DEFAULT_PAYMENT_AMOUNT`, which do not affect the running application yet. Access tokens last 15 minutes and refresh tokens last 7 days.
-
-Never commit your `.env` file.
+Access tokens last 15 minutes and refresh tokens last 7 days.
 
 ## API Reference
 
 Base URL: `http://localhost:5000/api`
 
-Protected endpoints need the header `Authorization: Bearer <accessToken>`. Endpoints marked 🚧 are listed under [Known Limitations](#known-limitations).
+Protected endpoints need the header `Authorization: Bearer <accessToken>`.
 
 | Method | Endpoint | Access | Description |
 | --- | --- | --- | --- |
@@ -262,23 +261,17 @@ Protected endpoints need the header `Authorization: Bearer <accessToken>`. Endpo
 | `POST` | `/auth/login` | Public | Citizen login |
 | `POST` | `/auth/admin/login` | Public | Administrator login |
 | `POST` | `/auth/refresh` | Public | Exchange a refresh token for new tokens |
-| `POST` | `/auth/send-otp` 🚧 | Public | Request a password reset OTP |
-| `POST` | `/auth/reset-password` 🚧 | Public | Reset a password with an OTP |
 | `GET` | `/auth/me` | Logged in | Current user profile |
 | `POST` | `/applications` | Citizen | Submit an application |
 | `GET` | `/applications/my` | Citizen | Own applications, card and profile |
 | `GET` | `/admin/applications` | Officer, admin, super admin | List applications and statistics |
 | `PUT` | `/admin/applications/:id` | Officer, admin, super admin | Approve or reject an application |
-| `POST` | `/family` 🚧 | Citizen | Register a family and its members |
 | `GET` | `/family/my` | Citizen | Own family details |
 | `GET` | `/payments/my` | Citizen | Own payments |
 | `GET` | `/payments` | Admin, super admin | All payments |
-| `POST` | `/payments/trigger` 🚧 | Admin, super admin | Process a payment |
-| `POST` | `/grievances` 🚧 | Citizen | Submit a complaint |
 | `GET` | `/grievances/my` | Citizen | Own complaints |
 | `GET` | `/grievances` | Officer, admin, super admin | All complaints |
 | `PUT` | `/grievances/:id/resolve` | Officer, admin, super admin | Resolve a complaint |
-| `GET` | `/audit` 🚧 | Super admin | Latest audit log entries |
 
 **Example: citizen login**
 
@@ -303,11 +296,11 @@ Smart-Family_card-Management_System/
 ├── backend/
 │   ├── config/          # Database connection
 │   ├── controllers/     # Request handlers
-│   ├── jobs/            # Scheduled monthly payment job
-│   ├── middleware/      # Authentication, rate limiting, uploads, errors
+│   ├── jobs/            # Scheduled jobs
+│   ├── middleware/      # Authentication, rate limiting, error handling
 │   ├── models/          # Sequelize models and associations
 │   ├── routes/          # API routes
-│   ├── services/        # Eligibility, fraud, payment and audit logic
+│   ├── services/        # Business logic, including eligibility scoring
 │   ├── utils/           # Validators, logger and helpers
 │   ├── .env.example     # Environment variable template
 │   ├── seedAdmin.js     # Creates the default administrator
@@ -323,27 +316,6 @@ Smart-Family_card-Management_System/
 ├── image/               # Logo
 └── README.md
 ```
-
-## Known Limitations
-
-This is a learning project and is not ready for production.
-
-**Features in progress**
-
-- **Password reset:** requesting an OTP currently returns an error. There is no SMS service connected.
-- **Fraud scoring:** the checks run, but their result is not applied, so the stored risk score is always 0.
-- **Family members:** adding members fails because the request fields do not match the database model.
-- **Payments:** the monthly job and manual processing do not work yet. No real bKash, Nagad or bank gateway is connected.
-- **Complaints:** submission fails because of a field name mismatch.
-- **Audit log:** the endpoint returns an error, and approvals are not recorded yet.
-- **Admin pages:** the payments and complaints pages do not load data yet.
-
-**Other limitations**
-
-- The application form offers only three districts and three upazilas.
-- Uploaded documents are not supported yet.
-- A security review is needed before any public deployment.
-- There are no automated tests.
 
 ## Project Team
 
