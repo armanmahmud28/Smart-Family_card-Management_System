@@ -174,33 +174,12 @@ cd Smart-Family_card-Management_System
 Open a MySQL client from the project folder (`mysql -u root -p`) and run:
 
 ```sql
-CREATE DATABASE family_card_system
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
 source db/schema.sql
 ```
 
-You can also import `db/schema.sql` with MySQL Workbench or phpMyAdmin.
+This creates the `family_card_system` database, all tables, and the districts and upazilas used by the application form. You can also import `db/schema.sql` with MySQL Workbench or phpMyAdmin.
 
-### 3. Add location data
-
-The application form needs these districts and upazilas. The IDs match the options in `frontend/apply.html`.
-
-```sql
-USE family_card_system;
-
-INSERT INTO divisions (id, division_name) VALUES
-  (1, 'Dhaka'), (2, 'Chattogram'), (3, 'Rajshahi');
-
-INSERT INTO districts (id, district_name, division_id) VALUES
-  (1, 'Dhaka', 1), (2, 'Chattogram', 2), (3, 'Rajshahi', 3);
-
-INSERT INTO upazilas (id, upazila_name, district_id) VALUES
-  (1, 'Demra', 1), (2, 'Savar', 1), (3, 'Keraniganj', 1);
-```
-
-### 4. Configure and install the backend
+### 3. Configure and install the backend
 
 ```bash
 cd backend
@@ -210,7 +189,7 @@ cp .env.example .env
 
 Edit `.env` and set your MySQL password and your own JWT secret. See [Environment Variables](#environment-variables).
 
-### 5. Create the default administrator
+### 4. Create the default administrator
 
 ```bash
 node seedAdmin.js
@@ -220,15 +199,15 @@ node seedAdmin.js
 | --- | --- | --- |
 | `01700000001` | `admin123` | `super_admin` |
 
-### 6. Start the backend
+### 5. Start the backend
 
 ```bash
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`. On startup, Sequelize also updates the tables to match the models.
+The API runs at `http://localhost:5000`.
 
-### 7. Open the frontend
+### 6. Open the frontend
 
 Open `frontend/index.html` with Live Server. If you change the backend port, update `API_URL` in `frontend/js/main.js`.
 
